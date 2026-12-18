@@ -19,7 +19,7 @@ export type ValidationError = {
  * @returns ValidationError if invalid, null if valid.
  */
 export function validateFinderName(finder: unknown): ValidationError | null {
-  if (finder === undefined || finder === null || finder === '') {
+  if (finder == null || finder === '') {
     return null; // No finder is valid — means a regular query
   }
   if (typeof finder !== 'string') {
@@ -41,7 +41,7 @@ export function validateFinderName(finder: unknown): ValidationError | null {
  * @returns ValidationError if invalid, null if valid.
  */
 export function validateOneParam(one: unknown): ValidationError | null {
-  if (one === undefined || one === null || one === '') {
+  if (one == null || one === '') {
     return null;
   }
   if (typeof one !== 'string') {
@@ -72,7 +72,7 @@ export function validateFacetOrActionKey(key: string): ValidationError | null {
  * @returns ValidationError if invalid, null if valid.
  */
 export function validateRequestBody(body: unknown): ValidationError | null {
-  if (body === undefined || body === null) {
+  if (body == null) {
     return { error: 'Request body is required', field: 'body' };
   }
   if (typeof body !== 'object' || Array.isArray(body)) {
