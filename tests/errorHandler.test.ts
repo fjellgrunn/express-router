@@ -135,6 +135,29 @@ describe('FjellErrorHandler', () => {
     });
   });
 
+  describe('Rate-limit responses', () => {
+    it('maps a message-less statusCode and preserves the upstream trace ID', () => {
+      handler = new FjellErrorHandler({ logErrors: false, includeStackTrace: false });
+      mockReq.headers = { 'x-trace-id': 'upstream-trace' };
+
+      handler.handle({ statusCode: 429 }, mockReq as Request, mockRes as Response, mockNext);
+
+      expect(mockRes.status).toHaveBeenCalledExactlyOnceWith(429);
+      expect(mockRes.json).toHaveBeenCalledExactlyOnceWith({
+        success: false,
+        error: expect.objectContaining({
+          code: 'RATE_LIMIT_EXCEEDED',
+          message: 'Too Many Requests',
+          technical: {
+            requestId: 'upstream-trace',
+            timestamp: expect.any(String)
+          }
+        })
+      });
+      expect(mockNext).not.toHaveBeenCalled();
+    });
+  });
+
   describe('Request context', () => {
     it('should include request ID from headers', () => {
       handler = new FjellErrorHandler({ logErrors: false });
@@ -254,6 +277,26 @@ describe('FjellErrorHandler', () => {
   });
 
   describe('Operation type detection', () => {
+    it.each([
+      { method: 'GET', operation: 'findOne' },
+      { method: 'POST', operation: 'find' }
+    ])('reports $operation for a failed $method find route', ({ method, operation }) => {
+      handler = new FjellErrorHandler({ logErrors: false });
+      mockReq = { ...mockReq, path: '/users/find/by-email', method };
+
+      handler.handle({ status: 404 }, mockReq as Request, mockRes as Response, mockNext);
+
+      expect(mockRes.status).toHaveBeenCalledExactlyOnceWith(404);
+      expect(mockRes.json).toHaveBeenCalledExactlyOnceWith({
+        success: false,
+        error: expect.objectContaining({
+          code: 'NOT_FOUND',
+          operation: expect.objectContaining({ type: operation, name: '/users/find/by-email' })
+        })
+      });
+      expect(mockNext).not.toHaveBeenCalled();
+    });
+
     it('should detect action operation', () => {
       handler = new FjellErrorHandler({ logErrors: false });
       mockReq.path = '/users/123/action/approve';
