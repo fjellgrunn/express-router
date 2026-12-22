@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - working
+      - release/4.4.85
 
 permissions:
   contents: read
