@@ -561,3 +561,24 @@ Licensed under the Apache License 2.0. See the LICENSE file for details.
 - **Discussions**: [GitHub Discussions](https://github.com/getfjell/express-router/discussions)
 
 Built with care by the Fjell team.
+
+### Errors from item actions
+
+Primary and contained item actions use the router's configured error handler.
+Throw a Fjell `ActionError` with the appropriate code, or map application
+exceptions with `errorHandler.customErrorMapper`. Validation, authentication,
+permission, missing-resource and duplicate failures return HTTP 400, 401,
+403, 404 and 409 respectively. A validation failure is returned as
+
+```json
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Bad Request"}}
+```
+
+Use the code to select a public, localized message. Item action responses
+omit operation parameters, keys, technical details and raw exception text,
+including when stack trace logging is enabled. Unknown failures return
+`INTERNAL_ERROR` and HTTP 500.
+
+When npm installs separate copies of Core, the router also recognizes a
+Fjell action error from the other copy. Only an approved code and the
+corresponding public status message are returned in that case.

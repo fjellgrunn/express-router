@@ -479,7 +479,9 @@ describe("ItemRouter", () => {
       req.path = '/test/123/customAction';
       const response = await abstractRouter['postItemAction'](req as Request, res as Response);
       expect(res.status).toHaveBeenCalledWith(500);
-      expect(res.json).toHaveBeenCalledWith({ error: 'Item Actions are not configured' });
+      expect(res.json).toHaveBeenCalledWith({
+        success: false, error: { code: 'INTERNAL_ERROR', message: 'Internal Server Error' }
+      });
     });
 
     it('should handle error when lib.action fails in postItemAction', async () => {
@@ -491,7 +493,9 @@ describe("ItemRouter", () => {
       req.path = '/test/123/customAction';
       await router['postItemAction'](req as Request, res as Response);
       expect(res.status).toHaveBeenCalledWith(500);
-      expect(res.json).toHaveBeenCalledWith(error);
+      expect(res.json).toHaveBeenCalledWith({
+        success: false, error: { code: 'INTERNAL_ERROR', message: 'Internal Server Error' }
+      });
     });
   });
 
@@ -884,7 +888,9 @@ describe("ItemRouter", () => {
       await routerWithFailingAction['postItemAction'](req as Request, res as Response);
 
       expect(res.status).toHaveBeenCalledWith(500);
-      expect(res.json).toHaveBeenCalledWith(error);
+      expect(res.json).toHaveBeenCalledWith({
+        success: false, error: { code: 'INTERNAL_ERROR', message: 'Internal Server Error' }
+      });
     });
 
     it('should handle errors thrown by router-level facet handlers', async () => {
@@ -1237,7 +1243,9 @@ describe("ItemRouter", () => {
       await router['postItemAction'](req as Request, res as Response);
 
       expect(res.status).toHaveBeenCalledWith(500);
-      expect(res.json).toHaveBeenCalledWith({ error: 'Item Action is not configured' });
+      expect(res.json).toHaveBeenCalledWith({
+        success: false, error: { code: 'INTERNAL_ERROR', message: 'Internal Server Error' }
+      });
     });
 
     it('should handle missing specific facet in library', async () => {

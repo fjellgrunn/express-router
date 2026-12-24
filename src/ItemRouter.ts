@@ -212,7 +212,7 @@ export class ItemRouter<
   private childRouters: Record<string, Router> = {};
   protected logger;
   protected parentRoute?: ItemRouter<L1, L2, L3, L4, L5, never>;
-  protected errorHandler: (err: any, req: Request, res: Response, next: NextFunction) => void;
+  protected errorHandler: ReturnType<typeof createErrorHandler>;
 
   constructor(
     lib: Instance<Item<S, L1, L2, L3, L4, L5>, S, L1, L2, L3, L4, L5>,
@@ -361,13 +361,14 @@ export class ItemRouter<
     }
   }
 
-  protected postItemAction = async (req: Request, res: Response) => {
-    const libOperations = this.lib.operations;
-    this.logger.debug('Posting Item Action', { query: req?.query, params: req?.params, locals: res?.locals });
-    const ik = this.getIk(res);
-    const actionKey = req.path.substring(req.path.lastIndexOf('/') + 1);
-
+  protected postItemAction = async (
+    req: Request, res: Response, next: NextFunction = (err?: unknown) => { throw err; }
+  ) => {
     try {
+      const libOperations = this.lib.operations;
+      const ik = this.getIk(res);
+      const actionKey = req.path.substring(req.path.lastIndexOf('/') + 1);
+
       // Check for router-level handler first
       if (this.options.actions && this.options.actions[actionKey]) {
         this.logger.debug('Using router-level action handler', { actionKey });
@@ -384,23 +385,15 @@ export class ItemRouter<
         return;
       }
 
-      // Check if actions operation exists
       if (!libOperations.action) {
-        res.status(500).json({ error: 'Item Actions are not configured' });
-        return;
+        throw new Error('Item actions are not configured');
       }
 
       // Fallback to library handler
       const result = await libOperations.action(ik, actionKey, req.body);
       res.json(result);
-    } catch (error: any) {
-      this.logger.error('Error in postItemAction', extractErrorDetails(error));
-      // Check if it's a validation error or action not found error
-      if ((error.name === 'ValidationError' || error.message?.includes('not found')) && error.message) {
-        res.status(500).json({ error: 'Item Action is not configured' });
-      } else {
-        res.status(500).json(error);
-      }
+    } catch (error) {
+      this.errorHandler(error, req, res, next, 'itemAction');
     }
   }
 

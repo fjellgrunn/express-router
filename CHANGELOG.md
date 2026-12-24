@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Route primary and contained item action failures through the configured handler. Return approved error codes and status messages without request details, keys or stack traces. Honor the Core permission error code.
+
 ### Security
 - Redact sensitive request headers (`authorization`, `cookie`, etc.) in error logs by default
 - Do not log request bodies by default (`logRequestBody` opt-in); redact common secret fields in query/params/body when logged

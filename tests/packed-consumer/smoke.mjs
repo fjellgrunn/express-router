@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { createFjellApp } from '@fjell/express-router';
+import { createErrorHandler, createFjellApp } from '@fjell/express-router';
 
 const app = createFjellApp({ jsonLimit: '128b' });
 app.post('/person', (req, res) => {
@@ -30,5 +30,23 @@ try {
   await oversized.arrayBuffer();
 } finally {
   await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+}
+// Evaluate a second ESM copy of Core to exercise npm's exact-version nesting.
+const { ActionError } = await import(import.meta.resolve('@fjell/core') + '?other-consumer');
+const other = new ActionError({
+  code: 'VALIDATION_ERROR', message: 'private',
+  operation: { type: 'action', name: 'editRoster', params: { secret: 'private' } },
+  context: { itemType: 'team' }
+});
+const handler = createErrorHandler({ logErrors: false });
+for (const operation of [null, 'itemAction']) {
+  let status, body;
+  const res = {
+    status(code) { status = code; return this; },
+    json(value) { body = value; }
+  };
+  handler(other, { method: 'POST', path: '/editRoster', headers: {} }, res, assert.fail, operation);
+  assert.equal(status, 400);
+  assert.deepEqual(body, { success: false, error: { code: 'VALIDATION_ERROR', message: 'Bad Request' } });
 }
 console.log('PACKED_SMOKE_COMPLETE');

@@ -444,7 +444,9 @@ describe('Router Handlers', () => {
       await userRouter['postItemAction'](req, mockRes as Response);
 
       expect(mockRes.status).toHaveBeenCalledWith(500);
-      expect(mockRes.json).toHaveBeenCalledWith(error);
+      expect(mockRes.json).toHaveBeenCalledWith({
+        success: false, error: { code: 'INTERNAL_ERROR', message: 'Internal Server Error' }
+      });
     });
 
     it('should handle errors in router-level facet handlers', async () => {
