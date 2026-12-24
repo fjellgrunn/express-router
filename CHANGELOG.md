@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.1] — 2026-12-24
+
 ### Fixed
-- Route primary and contained item action failures through the configured handler. Return approved error codes and status messages without request details, keys or stack traces. Honor the Core permission error code.
+- Preserve typed create validation (400) and duplicate (409) responses through the Core and library wrappers without returning the underlying exception.
+- Route primary and contained item action failures through the configured handler. Return approved error codes and status messages without request details, keys or stack traces. Honor the Core permission error code. Return HTTP 400 for typed update validation failures.
+
+## Earlier changes
 
 ### Security
 - Redact sensitive request headers (`authorization`, `cookie`, etc.) in error logs by default

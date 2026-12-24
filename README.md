@@ -579,6 +579,21 @@ omit operation parameters, keys, technical details and raw exception text,
 including when stack trace logging is enabled. Unknown failures return
 `INTERNAL_ERROR` and HTTP 500.
 
+A PUT to `/teams/0/players/7` can carry numeric keys in its JSON body.
+Core compares every location in order and accepts the exact decimal spelling
+of a safe integer. The request keeps its route key. If the body identifies a
+different player or team, the Core update wrapper rejects the write before
+calling storage. A typed validation failure uses the same HTTP 400 response.
+
 When npm installs separate copies of Core, the router also recognizes a
 Fjell action error from the other copy. Only an approved code and the
 corresponding public status message are returned in that case.
+
+
+### Create identity failures
+
+Primary and contained create routes recognize typed Fjell validation and
+duplicate errors, including errors wrapped by the library and storage
+adapter. They return HTTP 400 and 409 with a public code and message.
+The response omits the supplied key, SQL details and error stack. The
+application is responsible for authorizing explicit keys and parent paths.

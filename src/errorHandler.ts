@@ -81,6 +81,19 @@ function foreignActionCode(error: unknown): string | undefined {
   return info.code;
 }
 
+// Library and Core create wrappers preserve the original exception as cause.
+// Only map the two typed identity failures. Other create errors keep their
+// existing contract, including application-specific validation handlers.
+export function createIdentityError(error: unknown): Error | undefined {
+  const seen = new Set<Error>();
+  while (error instanceof Error && !seen.has(error)) {
+    seen.add(error);
+    const code = isActionError(error) ? error.errorInfo.code : foreignActionCode(error);
+    if (code === 'VALIDATION_ERROR' || code === 'DUPLICATE_ERROR') return error;
+    error = error.cause;
+  }
+}
+
 export class FjellErrorHandler {
   constructor(private options: ErrorHandlerOptions = {}) {
     this.options = {
@@ -293,7 +306,7 @@ export class FjellErrorHandler {
     return messageMap[status] || 'Error';
   }
 
-  private getItemActionCode(error: unknown): string {
+  private getItemErrorCode(error: unknown): string {
     if (isActionError(error)) return error.errorInfo.code;
     const mapped = this.options.customErrorMapper?.(error);
     if (mapped) return mapped.code;
@@ -306,18 +319,18 @@ export class FjellErrorHandler {
     return 'INTERNAL_ERROR';
   }
 
-  // Action errors can contain private operation parameters, item keys and causes.
+  // Item errors can contain private operation parameters, item keys and causes.
   // Only codes from the HTTP mapping and predefined public messages cross the boundary.
-  private sendItemActionError(error: unknown, res: Response, foreignCode?: string): void {
+  private sendItemError(error: unknown, res: Response, foreignCode?: string): void {
     let code = 'INTERNAL_ERROR';
     try {
-      const candidate = foreignCode ?? this.getItemActionCode(error);
+      const candidate = foreignCode ?? this.getItemErrorCode(error);
       if (typeof candidate === 'string' && this.getHttpStatusForError(candidate) !== 500) code = candidate;
     } catch {
       // A broken application mapper must not expose the original exception.
     }
     const status = this.getHttpStatusForError(code);
-    if (this.options.logErrors) logger.error('Item action failed', { code, status });
+    if (this.options.logErrors) logger.error('Item operation failed', { code, status });
     res.status(status).json({
       success: false,
       error: { code, message: this.getDefaultMessageForStatus(status) }
@@ -328,7 +341,7 @@ export class FjellErrorHandler {
    * Express error handler middleware
    */
   handle = (
-    err: any, req: Request, res: Response, next: NextFunction, operation: 'itemAction' | null = null
+    err: any, req: Request, res: Response, next: NextFunction, operation: 'itemAction' | 'itemUpdate' | 'itemCreate' | null = null
   ): void => {
     if (res.headersSent) {
       return next(err);
@@ -341,8 +354,8 @@ export class FjellErrorHandler {
       // An unreadable exception must not trigger a second failure while mapping it.
       foreignCode = 'INTERNAL_ERROR';
     }
-    if (operation === 'itemAction' || foreignCode !== void 0) {
-      return this.sendItemActionError(err, res, foreignCode);
+    if (operation !== null || foreignCode !== void 0) {
+      return this.sendItemError(err, res, foreignCode);
     }
 
     let errorInfo: ErrorInfo;

@@ -4,7 +4,8 @@ import {
 import { paramsToQuery } from "@fjell/core";
 import { validatePK } from "@fjell/validation";
 import { Library, NotFoundError } from "@fjell/lib";
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
+import { createIdentityError } from "./errorHandler.js";
 import { ItemRouter, ItemRouterOptions } from "./ItemRouter.js";
 
 /**
@@ -122,9 +123,9 @@ export class CItemRouter<
     return this.parentRoute!.getLKA(res) as LocKeyArray<L1, L2, L3, L4, L5>;
   }
 
-  public createItem = async (req: Request, res: Response) => {
+  public createItem = async (req: Request, res: Response, next?: NextFunction) => {
     const libOperations = this.lib.operations;
-    this.logger.default('Creating Item', { body: req?.body, query: req?.query, params: req?.params, locals: res?.locals });
+    this.logger.default('Creating Item', { itemType: this.getPkType() });
 
     try {
       const itemToCreate = this.convertDates(req.body as Item<S, L1, L2, L3, L4, L5>);
@@ -134,6 +135,11 @@ export class CItemRouter<
       this.logger.default('Created Item %j', item);
       res.status(201).json(item);
     } catch (error: any) {
+      const identityError = createIdentityError(error);
+      if (identityError) {
+        return this.errorHandler(identityError, req, res, next ?? (err => { throw err; }), 'itemCreate');
+      }
+
       // Log structured error details for agentic debugging
       this.logger.error('Error in createItem endpoint', {
         component: 'CItemRouter',

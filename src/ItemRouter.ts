@@ -731,7 +731,9 @@ export class ItemRouter<
     }
   }
 
-  protected updateItem = async (req: Request, res: Response) => {
+  protected updateItem = async (
+    req: Request, res: Response, next: NextFunction = (err?: unknown) => { throw err; }
+  ) => {
     const libOperations = this.lib.operations;
     this.logger.debug('Updating Item',
       { body: req?.body, query: req?.query, params: req?.params, locals: res?.locals });
@@ -745,6 +747,9 @@ export class ItemRouter<
       // Check for NotFoundError from various packages
       // Also check error.cause since errors may be wrapped
       const originalError = error?.cause || error;
+      if (originalError?.errorInfo?.code === 'VALIDATION_ERROR') {
+        return this.errorHandler(originalError, req, res, next, 'itemUpdate');
+      }
       const isNotFound =
         error instanceof NotFoundError ||
         originalError instanceof NotFoundError ||
