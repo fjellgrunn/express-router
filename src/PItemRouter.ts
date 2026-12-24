@@ -1,7 +1,8 @@
 import { AllOptions, FindOperationResult, FindOptions, Item, ItemQuery, PriKey, QueryParams } from "@fjell/types";
 import { paramsToQuery } from "@fjell/core";
 import { validatePK } from "@fjell/validation";
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
+import { createIdentityError } from "./errorHandler.js";
 import { ItemRouter, ItemRouterOptions } from "./ItemRouter.js";
 import { Library, NotFoundError } from "@fjell/lib";
 
@@ -20,10 +21,9 @@ export class PItemRouter<T extends Item<S>, S extends string> extends ItemRouter
     return pri
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  public createItem = async (req: Request, res: Response, next?: any) => {
+  public createItem = async (req: Request, res: Response, next?: NextFunction) => {
     const libOperations = this.lib.operations;
-    this.logger.default('Creating Item', { body: req.body, query: req.query, params: req.params, locals: res.locals });
+    this.logger.default('Creating Item', { itemType: this.getPkType() });
 
     try {
       const itemToCreate = this.convertDates(req.body as Item<S>);
@@ -32,6 +32,11 @@ export class PItemRouter<T extends Item<S>, S extends string> extends ItemRouter
       this.logger.default('Created Item %j', item);
       res.status(201).json(item);
     } catch (error: any) {
+      const identityError = createIdentityError(error);
+      if (identityError) {
+        return this.errorHandler(identityError, req, res, next ?? (err => { throw err; }), 'itemCreate');
+      }
+
       // Check for validation errors - check multiple patterns
       // Also check error.cause since errors may be wrapped
       const originalError = error?.cause || error;
