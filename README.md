@@ -40,6 +40,23 @@ For primary records on this branch, pass a library and its key type to [`PItemRo
 
 When migrating, compare the [operations compatibility tests](tests/CoreOperations.test.ts) with your own route. Capture the status, response body and storage calls for a valid key and a conflicting key before changing the handler.
 
+<details>
+<summary>Historical v3 example for comparing an older application</summary>
+
+This is the original excerpt. Do not copy its imports into this checkout. The example imports `createOperationsRouter` but uses `PItemRouter`. This branch exports `PItemRouter` and has no `createOperationsRouter` export. Check the library constructor in your own lockfile too.
+
+```typescript
+import { createOperationsRouter } from '@fjell/express-router';
+import { createLibrary } from '@fjell/lib';
+
+// Works with @fjell/lib Operations
+const library = createLibrary(registry, { keyType: 'user' }, userOperations, userOptions);
+const router = new PItemRouter(library, 'user');
+app.use('/api/users', router.getRouter());
+```
+
+</details>
+
 ## Features
 
 - **Automatic CRUD Routes**: Generate complete REST endpoints with minimal configuration
