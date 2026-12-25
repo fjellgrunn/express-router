@@ -6,6 +6,8 @@
 
 > Map a path to an operation. Check that the URL and the record name the same parent before passing a change to storage.
 
+**Working with a coding agent?** This branch carries 4.4.83-dev.0. For [@fjell/express-router 5.0.2](https://github.com/fjellgrunn/express-router/blob/e693be0ea2e463d984edb14b282f9ff63a6a84b5/AGENTS.md), open the [contract](https://github.com/fjellgrunn/express-router/blob/e693be0ea2e463d984edb14b282f9ff63a6a84b5/FJELL_AGENT.json) and the [tested example](https://github.com/fjellgrunn/example-node/blob/e2e65a79e7de063ed90d258fa3e14faca21c11ce/examples/express-router.mts). [Choose the matching guide](AGENTS.md) before asking for a change. The example below uses 5.0.1.
+
 ## Who checks that the route and body agree?
 
 **[@fjell/express-router@5.0.1](https://github.com/fjellgrunn/express-router/tree/caba3c3fc2914266295ca199439c6c131a16ccda) · Node.js 22 + 24**
@@ -34,7 +36,14 @@ Fjell Express Router provides a powerful abstraction layer for creating Express.
 
 ### What Changed in v3.0
 
-The router now works with any Operations implementation from the Fjell ecosystem:
+For primary records on this branch, pass a library and its key type to [`PItemRouter`](src/PItemRouter.ts). The handler calls the operations on that library. A [contained record](src/CItemRouter.ts) also needs its parent context. Check the [exports](src/index.ts) in the revision you are actually using.
+
+When migrating, compare the [operations compatibility tests](tests/CoreOperations.test.ts) with your own route. Capture the status, response body and storage calls for a valid key and a conflicting key before changing the handler.
+
+<details>
+<summary>Historical v3 example for comparing an older application</summary>
+
+This is the original excerpt. Do not copy its imports into this checkout. The example imports `createOperationsRouter` but uses `PItemRouter`. This branch exports `PItemRouter` and has no `createOperationsRouter` export. Check the library constructor in your own lockfile too.
 
 ```typescript
 import { createOperationsRouter } from '@fjell/express-router';
@@ -46,7 +55,7 @@ const router = new PItemRouter(library, 'user');
 app.use('/api/users', router.getRouter());
 ```
 
-**Migration is seamless** - existing code continues to work without changes. See [MIGRATION_v3.md](./MIGRATION_v3.md) for details.
+</details>
 
 ## Features
 
