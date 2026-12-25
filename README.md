@@ -1,4 +1,10 @@
+[![Fjell Express Router · TypeScript. Connect routes to domain operations.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/express-router.jpg)](https://getfjell.com/express-router.html?language=typescript)
+
+[Field guide](https://getfjell.com/express-router.html?language=typescript) · [Diagram](https://getfjell.com/diagrams.html?language=typescript#flow-express-router) · [Connections](https://getfjell.com/architecture.html?language=typescript#part-express-router) · [For agents](https://getfjell.com/agents.html)
+
 # Fjell Express Router
+
+> Map a path to an operation. Check that the URL and the record name the same parent before passing a change to storage.
 
 **Express Router for Fjell** - Automatic REST API generation with hierarchical data management for Express.js applications.
 
@@ -557,7 +563,7 @@ Licensed under the Apache License 2.0. See the LICENSE file for details.
 
 - **Documentation**: [Full documentation and guides](./docs/)
 - **Examples**: [Comprehensive examples](./examples/)
-- **Issues**: [GitHub Issues](https://github.com/getfjell/express-router/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/getfjell/express-router/discussions)
+- **Issues**: [GitHub Issues](https://github.com/fjellgrunn/express-router/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/fjellgrunn/express-router/discussions)
 
 Built with care by the Fjell team.
