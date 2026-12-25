@@ -1,7 +1,7 @@
 {
   "name": "@fjell/express-router",
   "description": "Express Router for Fjell",
-  "version": "5.0.1",
+  "version": "5.0.2",
   "keywords": [
     "express",
     "router",
@@ -34,11 +34,11 @@
     "docs:test": "cd docs && npm run test"
   },
   "dependencies": {
-    "@fjell/core": "5.0.1",
-    "@fjell/lib": "5.0.1",
-    "@fjell/logging": "5.0.1",
-    "@fjell/registry": "5.0.1",
-    "@fjell/validation": "5.0.1",
+    "@fjell/core": "5.0.3",
+    "@fjell/lib": "5.0.4",
+    "@fjell/logging": "5.0.2",
+    "@fjell/registry": "5.0.3",
+    "@fjell/validation": "5.0.3",
     "deepmerge": "^4.3.1",
     "express": "^5.2.1"
   },
@@ -73,6 +73,9 @@
     "README.md",
     "LICENSE",
     "CHANGELOG.md",
-    "guide"
+    "guide",
+    "AGENTS.md",
+    "FJELL_AGENT.json",
+    "agent"
   ]
 }
