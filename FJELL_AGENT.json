@@ -1,0 +1,61 @@
+{
+  "format": "fjell.agent/1",
+  "id": "express-router",
+  "title": "HTTP endpoint",
+  "role": "express-router",
+  "language": "typescript",
+  "distribution": {
+    "name": "@fjell/express-router",
+    "channel": "npm",
+    "version": "5.0.2",
+    "entry": "AGENTS.md"
+  },
+  "decision": {
+    "when": "A route joins authenticated scope, path parameters and a client body. Decide which values are authoritative before invoking a reader or writer.",
+    "skip": "An existing handler with equivalent typed parsing and policy enforcement needs no second routing layer.",
+    "boundary": "Business policy belongs to the service. Installing routing or request-parsing middleware alone cannot enforce containment or projection."
+  },
+  "integration": {
+    "surface": [
+      "createFjellApp"
+    ],
+    "approach": "Check the parsing and request context supplied by the app factory. In your handler bind the authenticated account and compare the route ID with any body ID. Make that handler comparison explicit in tests.",
+    "discovery": "Look in the exact installed package directory selected by the consumer's lockfile. Multiple copies can coexist."
+  },
+  "exercise": {
+    "task": "Read the principal from a trusted request context. Resolve the path and compare any body identity with it before dispatch.",
+    "accept": "The allowed route for A/0 reaches the correct operation and returns only the fields permitted by the response contract.",
+    "reject": "Send a body naming B/0 to the route for A/0. Observe a rejection and zero calls to the writer. Repeat without permission.",
+    "report": "Record the handler test, its response shape and call counts, including the denied path."
+  },
+  "evidence": {
+    "repository": "https://github.com/fjellgrunn/express-router",
+    "revision": "caba3c3fc2914266295ca199439c6c131a16ccda",
+    "referenceVersion": "5.0.1",
+    "path": "tests/createApp.test.ts",
+    "sha256": "0d233c2718800017f11c51b006a8437096ca91f579a3c26d57a2013b4166ee77",
+    "url": "https://github.com/fjellgrunn/express-router/blob/caba3c3fc2914266295ca199439c6c131a16ccda/tests/createApp.test.ts",
+    "requirements": "Use Node.js 24 and the source lockfile. Run npm test separately for broader coverage. Some full test scripts also run formatting or generate output.",
+    "sourceCommands": [
+      "npm ci",
+      "npx --no-install vitest run tests/createApp.test.ts"
+    ]
+  },
+  "related": [
+    "http-api",
+    "client-api",
+    "schema"
+  ],
+  "reading": {
+    "integration": "agent/use.md",
+    "test": "agent/verify.md",
+    "workflow": "agent/SKILL.md",
+    "api": "agent/api.md"
+  },
+  "permissions": {
+    "instructions": "advisory",
+    "externalWrites": false,
+    "productionData": false,
+    "exampleData": "synthetic"
+  }
+}
