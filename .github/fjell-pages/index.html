@@ -15,8 +15,9 @@
 <link rel="preload" href="dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="library.css?v=a85c5caa07929cf1">
 <link rel="stylesheet" href="diagrams.css?v=95707baedd74f41c">
-<script src="diagrams.js?v=4cfbca39f902c904" defer></script>
-<script src="editions.js?v=ff63c9750a55a56b" defer></script>
+<script src="links.js?v=347bfc152258bef3" defer></script>
+<script src="diagrams.js?v=73246821e0d92d3d" defer></script>
+<script src="editions.js?v=4dd3285d86f2de45" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -63,6 +64,25 @@
 <p><a href="https://github.com/fjellgrunn/python-router">Python source <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
 <path d="M3 13 13 3 M4 3h9v9"/></svg></a> · <a href="https://github.com/fjellgrunn/python-router/blob/7b978cc3b2605e10f9aa390e633394d8adbc7471/docs/playbooks.md">Playbook <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
 <path d="M3 13 13 3 M4 3h9v9"/></svg></a></p></div></div></section>
+<section class="band spread" id="exercise">
+<div><div class="ey">Node.js Lab / @fjell/express-router</div>
+<h2>Who checks that the route and body agree?</h2><p>Fjell’s Express factory adds JSON parsing and a request ID. The application route compares the two identities and rejects a conflict before any storage call.</p>
+<div class="links"><a href="https://github.com/fjellgrunn/example-node/blob/a67a9797ed28874a4d0cb6c7c2512ea2673ae076/examples/express-router.mts">View the program <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
+<path d="M3 13 13 3 M4 3h9v9"/></svg></a><a href="https://github.com/fjellgrunn/example-node/releases/tag/v0.1.0">Get the lab <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
+<path d="M3 13 13 3 M4 3h9v9"/></svg></a></div></div>
+<div><div class="ey">Observed on Node 22 + 24</div><p><strong>The app parsed JSON and set a request ID. Our route rejected conflicting IDs.</strong></p>
+<p>The identity policy is implemented by the example route. A request ID supports tracing and cannot authenticate a caller.</p></div></section>
+<section class="spread" id="decision">
+<div><div class="ey">Choosing a component</div><h2>When to use Express Router</h2>
+<p>Expose scoped Item reads behind an application-controlled request handler and choose what can leave the server.</p>
+<p>TypeScript uses Express. Python and Rust provide a read endpoint. The host authenticates each request and checks independent references.</p>
+<div class="links"><a href="https://getfjell.com/navigator.html#choose">Compare options →</a><a href="https://getfjell.com/agents/express-router.json">For agents (JSON)</a></div></div>
+<div><div class="ey">Field Library / Api</div>
+<h2>Which fields and identifiers should cross a public interface?</h2>
+<p>Read an authorized view, then deny just the referenced player. No hidden fields or reference details may escape.</p>
+<div class="links"><a href="https://getfjell.com/books.html#route-api">Read the chapters →</a><a href="https://github.com/fjellgrunn/express-router/tree/caba3c3fc2914266295ca199439c6c131a16ccda">TypeScript v5.0.1 source <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
+<path d="M3 13 13 3 M4 3h9v9"/></svg></a></div></div>
+</section>
 <section class="band"><div class="ey">Library map</div>
 <h2>What connects to Express Router?</h2>
 <a href="https://getfjell.com/architecture.html#part-express-router">See all the connections →</a>
