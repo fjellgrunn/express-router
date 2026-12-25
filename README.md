@@ -6,6 +6,18 @@
 
 > Map a path to an operation. Check that the URL and the record name the same parent before passing a change to storage.
 
+## Who checks that the route and body agree?
+
+**[@fjell/express-router@5.0.1](https://github.com/fjellgrunn/express-router/tree/caba3c3fc2914266295ca199439c6c131a16ccda) · Node.js 22 + 24**
+
+The app parsed JSON and set a request ID. Our route rejected conflicting IDs.
+
+[Run the example](guide/usage.md) · [View source](https://github.com/fjellgrunn/example-node/blob/a67a9797ed28874a4d0cb6c7c2512ea2673ae076/examples/express-router.mts) · [Agent playbook](guide/playbooks.md) · [When to use it](guide/index.md)
+
+The identity policy is implemented by the example route. A request ID supports tracing and cannot authenticate a caller.
+
+> At verification, this branch carried 4.4.83-dev.0. Use the linked tag to reproduce @fjell/express-router@5.0.1.
+
 **Express Router for Fjell** - Automatic REST API generation with hierarchical data management for Express.js applications.
 
 Fjell Express Router provides a powerful abstraction layer for creating Express.js REST APIs that automatically handle CRUD operations for complex, hierarchical data models. Built on the Fjell framework, it enables rapid development of enterprise-grade APIs with built-in support for nested resources, business logic integration, and type-safe operations.

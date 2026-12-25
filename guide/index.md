@@ -1,30 +1,24 @@
-# @fjell/express-router - Agentic Guide
+# @fjell/express-router in a team roster
 
-## Purpose
+[@fjell/express-router@5.0.1](https://www.npmjs.com/package/@fjell/express-router/v/5.0.1) · [source v5.0.1](https://github.com/fjellgrunn/express-router/tree/caba3c3fc2914266295ca199439c6c131a16ccda) · [field guide](https://getfjell.com/express-router.html?language=typescript)
 
-Express routing layer for exposing Fjell operations over HTTP.
+**Branch differs.** At the time of this check `working` carried `4.4.83-dev.0`. Run the example against the release below. Recheck exports and tests before changing this branch.
 
-This guide is optimized for AI-assisted code generation and integration workflows.
+## Who checks that the route and body agree?
 
-## Documentation
+Fjell’s Express factory adds JSON parsing and a request ID. The application route compares the two identities and rejects a conflict before any storage call.
 
-- **[Usage Guide](./usage.md)** - API-oriented usage patterns and model-safe examples
-- **[Integration Guide](./integration.md)** - Architecture placement, composition rules, and implementation guidance
+| Decision | Criterion |
+| --- | --- |
+| Choose this library | Expose scoped Item reads behind an application-controlled request handler and choose what can leave the server. |
+| Keep it simpler | Keep the existing Express middleware if it already owns the wire contract and the service exposes no reusable Item operations. |
+| Responsibility of the caller | TypeScript uses Express. Python and Rust provide a read endpoint. The host authenticates each request and checks independent references. |
 
-## Key Capabilities
+## Choose a starting point
 
-- Provides routers for generic, primary, and contained item APIs
-- Includes standard error handler and app creation helpers
-- Bridges library operations to HTTP endpoints with typed contracts
+- [Run one program](usage.md) from a clean consumer. Expected result — The app parsed JSON and set a request ID. Our route rejected conflicting IDs.
+- [Trace the interfaces](integration.md) to see what belongs in the surrounding application.
+- [Check the source and plan a failure case](playbooks.md) against the verified release.
+- [Read the field books](https://getfjell.com/books.html#route-api) · Which fields and identifiers should cross a public interface?
 
-## Installation
-
-```bash
-npm install @fjell/express-router
-```
-
-## Public API Highlights
-
-- `ItemRouter`, `PItemRouter`, and `CItemRouter` exports
-- `createApp`, `errorHandler`, and route types
-- Instance and registry helpers for composing route dependencies
+[Decision data](https://getfjell.com/agents/express-router.json) · [All sixteen exercises](https://github.com/fjellgrunn/example-node/blob/a67a9797ed28874a4d0cb6c7c2512ea2673ae076/recipes.json)
