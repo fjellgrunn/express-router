@@ -1,18 +1,94 @@
-# Fjell Express Router
+# @fjell/express-router · Integration
 
-**Express Router for Fjell** - Automatic REST API generation with hierarchical data management for Express.js applications.
+Connects Express routes to operations on primary and contained records. Application code controls authentication, authorization and which fields the endpoint returns.
 
-Fjell Express Router provides a powerful abstraction layer for creating Express.js REST APIs that automatically handle CRUD operations for complex, hierarchical data models. Built on the Fjell framework, it enables rapid development of enterprise-grade APIs with built-in support for nested resources, business logic integration, and type-safe operations.
+[npm 5.0.2](https://www.npmjs.com/package/@fjell/express-router/v/5.0.2) · [Release source](https://github.com/fjellgrunn/express-router/tree/e693be0ea2e463d984edb14b282f9ff63a6a84b5) · [Manifest](https://github.com/fjellgrunn/express-router/blob/e693be0ea2e463d984edb14b282f9ff63a6a84b5/package.json)
 
-## Features
+This branch contains `4.4.83-dev.0`. The example installs **5.0.2** in a new directory. Use the release source above when inspecting its implementation.
 
-- **Automatic CRUD Routes**: Generate complete REST endpoints with minimal configuration
-- **Hierarchical Data Support**: Handle complex nested relationships with parent-child routing
-- **Type-Safe Operations**: Full TypeScript support with generic type constraints
-- **Flexible Business Logic**: Easy integration of custom business rules and validations
-- **Express.js Integration**: Seamless mounting as Express middleware with full compatibility
-- **Built-in Error Handling**: Comprehensive error responses with proper HTTP status codes
-- **Extensible Architecture**: Support for custom actions, facets, and middleware
+[Install](../guide/usage.md) · [API](../guide/integration.md) · [Verification](../guide/playbooks.md)
+
+## Expose Item operations with Express
+
+Parse the root-first path /accounts/A/entries/0 into an entry key with numeric ID 0 under account A. Require agreement between route and request body for mutations. Supply authentication, input limits and error mapping in the host.
+
+| API | Use |
+| --- | --- |
+| `createFjellApp` | Create the Express application. Apply authentication and request limits before exposing operations. |
+| `PItemRouter`, `CItemRouter` | Select a router for a primary or contained key. Map path parameters to the expected ID types. |
+| `createErrorHandler` | Map failures at the HTTP boundary. Review which details can reach the client. |
+
+A route match supplies parameters. Before calling the adapter, check each parameter, the authenticated scope and the relationship between body and route.
+
+## Direct dependencies
+
+Declared Fjell dependencies in the [release manifest](https://github.com/fjellgrunn/express-router/blob/e693be0ea2e463d984edb14b282f9ff63a6a84b5/package.json).
+
+- [`@fjell/core`](https://getfjell.com/core.html?language=typescript) · `5.0.3`
+- [`@fjell/lib`](https://getfjell.com/lib.html?language=typescript) · `5.0.4`
+- [`@fjell/logging`](https://getfjell.com/logging.html?language=typescript) · `5.0.2`
+- [`@fjell/registry`](https://getfjell.com/registry.html?language=typescript) · `5.0.3`
+- [`@fjell/validation`](https://getfjell.com/validation.html?language=typescript) · `5.0.3`
+
+## Verify the release
+
+1. Use an empty directory and the [example program](https://github.com/fjellgrunn/express-router/blob/working/docs/express-router.mjs). Check the output against the expected output.
+2. Inspect the dependency tree with `npm ls @fjell/express-router` and confirm `5.0.2`. Match the installed version to the [release source](https://github.com/fjellgrunn/express-router/tree/e693be0ea2e463d984edb14b282f9ff63a6a84b5) before comparing behavior.
+3. Use the same entry number under two accounts. Verify the projected result for the permitted account, then try a malformed ID and a denied request. Test writes only on a router that supports mutations.
+
+## Check request identity before a write
+
+The app factory parses JSON with a size limit. This local route compares a typed ID with its path segment and rejects a mismatch. A real write also needs authorization and a storage operation.
+
+Save [express-router.mjs](https://github.com/fjellgrunn/express-router/blob/working/docs/express-router.mjs) in an empty directory. Run the following with Node.js 22.14+ or 24 and npm.
+
+```sh
+npm install --save-exact @fjell/express-router@5.0.2
+node express-router.mjs
+```
+
+```js
+import { once } from "node:events";
+import { createFjellApp } from "@fjell/express-router";
+
+const app = createFjellApp({ jsonLimit: "4kb", urlencoded: false });
+app.post("/entries/:id", (req, res) => {
+  const id = req.body?.id;
+  const valid = Number.isSafeInteger(id) && String(id) === req.params.id;
+  res.sendStatus(valid ? 200 : 400);
+});
+const server = app.listen(0, "127.0.0.1");
+try {
+  await once(server, "listening");
+  const url = "http://127.0.0.1:" + server.address().port + "/entries/0";
+  const send = id => fetch(url, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id })
+  });
+  console.log((await send(0)).status, (await send(1)).status);
+} finally {
+  server.close();
+  server.closeAllConnections();
+}
+```
+
+Expected output
+
+```text
+200 400
+```
+
+## Related APIs
+
+- [Request and response handling](https://getfjell.com/http-api.html?language=typescript)
+- [Validate a change before writing](https://getfjell.com/lib.html?language=typescript)
+- [Validate the full key before a lookup](https://getfjell.com/validation.html?language=typescript)
+- [Resolve an operation by coordinate](https://getfjell.com/registry.html?language=typescript)
+
+[API reference](https://getfjell.com/express-router.html?language=typescript) · [Diagram](https://getfjell.com/diagrams.html?language=typescript#flow-express-router) · [Dependencies](https://getfjell.com/architecture.html?language=typescript#part-express-router) · [Tests](https://getfjell.com/express-router.html?language=typescript#reference-check)
+
+<details>
+<summary>Earlier API examples and project notes</summary>
 
 ## Installation
 
@@ -324,9 +400,9 @@ Licensed under the Apache License 2.0. See the LICENSE file for details.
 
 ## Support
 
-- **Documentation**: [Full documentation and guides](./docs/)
-- **Examples**: [Comprehensive examples](./examples/)
+- **Documentation**: [Full documentation and guides](../docs/)
+- **Examples**: [Comprehensive examples](../examples/)
 - **Issues**: [GitHub Issues](https://github.com/getfjell/express-router/issues)
 - **Discussions**: [GitHub Discussions](https://github.com/getfjell/express-router/discussions)
 
-Built with care by the Fjell team.
+</details>
