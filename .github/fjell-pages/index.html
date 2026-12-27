@@ -3,91 +3,129 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0c3636">
-<meta name="description" content="Maps collection and Item routes onto server operations in Express.">
-<meta property="og:title" content="Fjell Express Router">
+<meta name="theme-color" content="#103937">
+<meta name="description" content="Connects Express routes to operations on primary and contained records. Application code controls authentication, authorization and which fields the endpoint returns.">
+<meta property="og:title" content="@fjell/express-router · Expose Item operations with Express">
 <meta property="og:image" content="https://fjellgrunn.github.io/express-router/express-router.webp">
 <meta property="og:image:alt" content="A red bus follows the switchbacks down to a fjord">
-<title>Express Router · Fjell</title>
+<title>@fjell/express-router · Expose Item operations with Express · Fjell</title>
 <link rel="canonical" href="https://getfjell.com/express-router.html">
 <link rel="icon" href="fjell.svg">
-<link rel="preload" href="fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="library.css?v=a85c5caa07929cf1">
+<link rel="stylesheet" href="library.css?v=9fe5e80d341156c5">
 <link rel="stylesheet" href="diagrams.css?v=95707baedd74f41c">
-<script src="links.js?v=3bfbfa6c2a889444" defer></script>
+<script src="links.js?v=37220277795cd688" defer></script>
 <script src="diagrams.js?v=73246821e0d92d3d" defer></script>
-<script src="editions.js?v=4dd3285d86f2de45" defer></script>
+<script src="editions.js?v=29bcd4b8e77cf7ee" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<nav aria-label="Guide"><a class="brand" href="https://getfjell.com/"><img alt="" width="45" height="45" src="fjell.svg">Fjell</a><a href="https://getfjell.com/express-router.html">Full guide</a><a class="mid" href="https://getfjell.com/components.html">Libraries</a><a href="https://github.com/fjellgrunn/express-router">GitHub <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a></nav>
+<nav aria-label="Documentation">
+<a class="brand" href="https://getfjell.com/"><img alt="" width="36" height="36" src="fjell.svg">Fjell</a>
+<a class="optional" href="https://getfjell.com/getting-started.html">Get started</a>
+<a class="optional" href="https://getfjell.com/components.html">Libraries</a>
+<a href="https://getfjell.com/express-router.html">Full guide</a>
+<a href="https://github.com/fjellgrunn/express-router">GitHub</a>
+</nav>
 <main id="main">
-<header><div><div class="ey">Delivery / @fjell/express-router · 5.0.1</div>
-<h1>Express Router</h1><p>Maps collection and Item routes onto server operations in Express.</p>
-<div class="links"><a class="primary" href="#setup">Get started ↓</a><a href="#diagram">How it works ↓</a></div>
-</div>
-<figure class="cover"><img class="print" src="express-router.webp" width="758" height="502" alt="A red bus follows the switchbacks down to a fjord" fetchpriority="high"><figcaption><b>FIG. 11</b> Request routing</figcaption></figure>
+<div class="intro">
+<header>
+<div class="ey">Delivery · 5.0.2</div>
+<h1>@fjell/express-router</h1>
+<p class="lead">Connects Express routes to operations on primary and contained records. Application code controls authentication, authorization and which fields the endpoint returns.</p>
+<p>Parse the root-first path /accounts/A/entries/0 into an entry key with numeric ID 0 under account A. Require agreement between route and request body for mutations. Supply authentication, input limits and error mapping in the host.</p>
+<div class="actions"><a class="primary" href="#exercise">Run the example</a><a href="#diagram">View the diagram</a></div>
 </header>
+<section class="setup" id="setup" aria-labelledby="install-title">
+<h2 id="install-title">Installation</h2>
+<div class="case-switch" role="group" aria-label="Choose a language" hidden><button type="button" value="typescript" aria-controls="edition-typescript">TypeScript</button><button type="button" value="python" aria-controls="edition-python">Python</button><button type="button" value="rust" aria-controls="edition-rust">Rust</button></div>
+<div class="edition" id="edition-typescript"><h3 class="static-label">TypeScript</h3>
+<div class="release"><strong>@fjell/express-router</strong><span><a href="https://www.npmjs.com/package/@fjell/express-router/v/5.0.2">npm · 5.0.2</a></span></div>
+<pre class="wrap" tabindex="0" aria-label="TypeScript setup"><code>npm install --save-exact @fjell/express-router@5.0.2</code></pre>
+<p>Use Node.js 22.14+ or 24 with npm.</p>
+<h3>Public API</h3><div class="api"><code>createFjellApp</code><code>PItemRouter</code><code>CItemRouter</code><code>createErrorHandler</code></div>
+<p><a href="https://github.com/fjellgrunn/express-router/tree/e693be0ea2e463d984edb14b282f9ff63a6a84b5">Versioned source</a> · <a href="https://getfjell.com/express-router.html?language=typescript#reference-check">TypeScript tests</a></p>
+</div>
+<div class="edition" id="edition-python"><h3 class="static-label">Python</h3>
+<div class="release"><strong>fjell-router</strong><span>Source preview · 7b978cc3b</span></div>
+<pre class="wrap" tabindex="0" aria-label="Python setup"><code>python -m pip install &#x27;fjell-router @ git+https://github.com/fjellgrunn/python-router@7b978cc3b2605e10f9aa390e633394d8adbc7471&#x27;</code></pre>
+<p>Use Python 3.11 or later with Git in a virtual environment.</p><p>Serve a projected GET using a typed route, a scoped reader and a permission function. The host supplies the HTTP server. This preview exposes no mutation routes.</p>
+<h3>Public API</h3><div class="api"><code>Endpoint</code></div>
+<p><a href="https://github.com/fjellgrunn/python-router/tree/7b978cc3b2605e10f9aa390e633394d8adbc7471">Versioned source</a> · <a href="https://getfjell.com/express-router.html?language=python#reference-check">Python tests</a></p>
+</div>
+<div class="edition" id="edition-rust"><h3 class="static-label">Rust</h3>
+<div class="release"><strong>fjell-router</strong><span>Source preview · 6f4b3e274</span></div>
+<pre class="wrap" tabindex="0" aria-label="Rust setup"><code>fjell-router = { git = &quot;https://github.com/fjellgrunn/rust-router&quot;, rev = &quot;6f4b3e274ac1b4edabcd86568efbf7112e12c906&quot; }</code></pre>
+<p>Add this entry to <code>[dependencies]</code> in Cargo.toml. Use Rust 1.89 or later and Git.</p><p>Serve a projected GET using a typed route, a scoped reader and a permission function. The host supplies the HTTP server. This preview exposes no mutation routes.</p>
+<h3>Public API</h3><div class="api"><code>Endpoint</code></div>
+<p><a href="https://github.com/fjellgrunn/rust-router/tree/6f4b3e274ac1b4edabcd86568efbf7112e12c906">Versioned source</a> · <a href="https://getfjell.com/express-router.html?language=rust#reference-check">Rust tests</a></p>
+</div>
+</section>
+</div>
+<section class="example" id="exercise" aria-labelledby="exercise-title">
+<div>
+<div class="ey">Node.js example</div>
+<h2 id="exercise-title">Check request identity before a write</h2>
+<p>The app factory parses JSON with a size limit. This local route compares a typed ID with its path segment and rejects a mismatch. A real write also needs authorization and a storage operation.</p>
+<p>In an empty directory, <a href="express-router.mjs" download>save express-router.mjs</a>. Run these commands with Node.js 22.14+ or 24.</p>
+<h3>Install and run</h3>
+<pre class="wrap" tabindex="0" aria-label="Install and run"><code>npm install --save-exact @fjell/express-router@5.0.2
+node express-router.mjs</code></pre>
+<h3>Expected output</h3>
+<pre class="wrap output" tabindex="0" aria-label="Expected output"><code>200 400</code></pre>
+</div>
+<div>
+<div class="source-head"><code>express-router.mjs</code><a href="express-router.mjs" download>Download source</a></div>
+<pre class="wrap" tabindex="0" aria-label="Example program"><code>import { once } from &quot;node:events&quot;;
+import { createFjellApp } from &quot;@fjell/express-router&quot;;
+
+const app = createFjellApp({ jsonLimit: &quot;4kb&quot;, urlencoded: false });
+app.post(&quot;/entries/:id&quot;, (req, res) =&gt; {
+  const id = req.body?.id;
+  const valid = Number.isSafeInteger(id) &amp;&amp; String(id) === req.params.id;
+  res.sendStatus(valid ? 200 : 400);
+});
+const server = app.listen(0, &quot;127.0.0.1&quot;);
+try {
+  await once(server, &quot;listening&quot;);
+  const url = &quot;http://127.0.0.1:&quot; + server.address().port + &quot;/entries/0&quot;;
+  const send = id =&gt; fetch(url, {
+    method: &quot;POST&quot;, headers: { &quot;Content-Type&quot;: &quot;application/json&quot; },
+    body: JSON.stringify({ id })
+  });
+  console.log((await send(0)).status, (await send(1)).status);
+} finally {
+  server.close();
+  server.closeAllConnections();
+}
+</code></pre>
+</div>
+</section>
 <section class="operation-chart" id="diagram" data-flow="express-router" aria-labelledby="flow-title-express-router">
 <div class="flow-head"><span>Compare outcomes</span><a href="https://getfjell.com/diagrams.html#flow-express-router">All diagrams →</a></div>
-<h2 id="flow-title-express-router">How does the route become a key?</h2>
+<h2 id="flow-title-express-router">Parse URL segments into a typed key</h2>
 <div class="case-switch" role="group" aria-label="Compare outcomes for request routing" hidden><button type="button" data-show="contained-read" aria-controls="express-router-contained-read">Contained read</button><button type="button" data-show="primary-read" aria-controls="express-router-primary-read">Primary read</button></div>
 <div class="scenes" aria-live="polite" aria-atomic="true"><figure class="case" data-scenario="contained-read" id="express-router-contained-read">
 
-<div class="drawing line"><div class="station pos-1 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h18m-5-5 5 5-5 5M22 17H4m5-5-5 5 5 5"/></svg><span><strong>URL</strong><small>Harbor / 2026 / 0</small></span></div><div class="station pos-2 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14a6 6 0 1 0-4-4l-8 8v4h5v-3h3v-2zM16 8h.1"/></svg><span><strong>Key</strong><small>registration 0</small></span></div><div class="station pos-3 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span><strong>Parents</strong><small>2026 → Harbor</small></span></div><div class="station pos-4 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 5v5c0 6 5 10 9 12 4-2 9-6 9-12V5zM8 12l3 3 5-6"/></svg><span><strong>Service</strong><small>authorize read</small></span></div><div aria-hidden="true" class="wire wire-1"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none"><path vector-effect="non-scaling-stroke" d="M0 50H100"/></svg><i class="tip mid"></i></div><div aria-hidden="true" class="wire wire-2"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none"><path vector-effect="non-scaling-stroke" d="M0 50H100"/></svg><i class="tip mid"></i></div><div aria-hidden="true" class="wire wire-3"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none"><path vector-effect="non-scaling-stroke" d="M0 50H100"/></svg><i class="tip mid"></i></div></div>
-<figcaption><b>Contained read</b> Read the path from team to registration. Build the location array with the season first and team second. The host checks access for the caller.</figcaption>
+<div class="drawing line"><div class="station pos-1 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h18m-5-5 5 5-5 5M22 17H4m5-5-5 5 5 5"/></svg><span><strong>Path</strong><small>A / Nov / 0</small></span></div><div class="station pos-2 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14a6 6 0 1 0-4-4l-8 8v4h5v-3h3v-2zM16 8h.1"/></svg><span><strong>Key</strong><small>entry 0</small></span></div><div class="station pos-3 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span><strong>Parents</strong><small>Nov → A</small></span></div><div class="station pos-4 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 5v5c0 6 5 10 9 12 4-2 9-6 9-12V5zM8 12l3 3 5-6"/></svg><span><strong>Service</strong><small>authorize read</small></span></div><div aria-hidden="true" class="wire wire-1"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none"><path vector-effect="non-scaling-stroke" d="M0 50H100"/></svg><i class="tip mid"></i></div><div aria-hidden="true" class="wire wire-2"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none"><path vector-effect="non-scaling-stroke" d="M0 50H100"/></svg><i class="tip mid"></i></div><div aria-hidden="true" class="wire wire-3"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none"><path vector-effect="non-scaling-stroke" d="M0 50H100"/></svg><i class="tip mid"></i></div></div>
+<figcaption><b>Contained read</b> The HTTP route lists the root first. Parse entry 0 as a number and construct the locations in the opposite order, starting with the statement.</figcaption>
 </figure><figure class="case" data-scenario="primary-read" id="express-router-primary-read">
 
-<div class="drawing line"><div class="station pos-1 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h18m-5-5 5 5-5 5M22 17H4m5-5-5 5 5 5"/></svg><span><strong>URL</strong><small>players / p7</small></span></div><div class="station pos-2 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14a6 6 0 1 0-4-4l-8 8v4h5v-3h3v-2zM16 8h.1"/></svg><span><strong>Key</strong><small>player p7</small></span></div><div class="station pos-3 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM4 20 20 4"/></svg><span><strong>Parents</strong><small>none</small></span></div><div class="station pos-4 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 5v5c0 6 5 10 9 12 4-2 9-6 9-12V5zM8 12l3 3 5-6"/></svg><span><strong>Service</strong><small>authorize read</small></span></div><div aria-hidden="true" class="wire wire-1"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none"><path vector-effect="non-scaling-stroke" d="M0 50H100"/></svg><i class="tip mid"></i></div><div aria-hidden="true" class="wire wire-2"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none"><path vector-effect="non-scaling-stroke" d="M0 50H100"/></svg><i class="tip mid"></i></div><div aria-hidden="true" class="wire wire-3"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none"><path vector-effect="non-scaling-stroke" d="M0 50H100"/></svg><i class="tip mid"></i></div></div>
-<figcaption><b>Primary read</b> A player has an independent key. The player route requires its own access decision even if the user can read a team registration.</figcaption>
+<div class="drawing line"><div class="station pos-1 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h18m-5-5 5 5-5 5M22 17H4m5-5-5 5 5 5"/></svg><span><strong>Path</strong><small>merchants / M1</small></span></div><div class="station pos-2 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14a6 6 0 1 0-4-4l-8 8v4h5v-3h3v-2zM16 8h.1"/></svg><span><strong>Key</strong><small>merchant M1</small></span></div><div class="station pos-3 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM4 20 20 4"/></svg><span><strong>Parents</strong><small>none</small></span></div><div class="station pos-4 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 5v5c0 6 5 10 9 12 4-2 9-6 9-12V5zM8 12l3 3 5-6"/></svg><span><strong>Service</strong><small>authorize read</small></span></div><div aria-hidden="true" class="wire wire-1"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none"><path vector-effect="non-scaling-stroke" d="M0 50H100"/></svg><i class="tip mid"></i></div><div aria-hidden="true" class="wire wire-2"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none"><path vector-effect="non-scaling-stroke" d="M0 50H100"/></svg><i class="tip mid"></i></div><div aria-hidden="true" class="wire wire-3"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none"><path vector-effect="non-scaling-stroke" d="M0 50H100"/></svg><i class="tip mid"></i></div></div>
+<figcaption><b>Primary read</b> A primary merchant key requires only the kind and ID. Check access to this merchant independently of access to any referring entry.</figcaption>
 </figure></div>
 </section>
-<section class="spread">
-<div><div class="ey">In an application</div><h2>Route requests to the domain</h2><p>A player can be addressed directly. A registration needs its season and team. Parse a root-first path into nearest-parent-first locations. Check the body against the route and authorize each operation.</p></div>
-<div><div class="ey">For people and agents</div><h2>Test the result</h2><p>Use the same local registration number on both teams. Try a mismatched body, a denied request and an allowed request. Supply authentication, input limits and safe error handling in the host.</p>
-<div class="links"><a href="https://getfjell.com/agents.html">Playbooks →</a><a href="https://getfjell.com/studio/index.html">Open Studio →</a></div></div>
-</section>
-<section id="setup" class="setup band">
-<div class="ey">Set up a project</div><h2>Choose your language</h2>
-<p>The Node.js command pins a published release. The Python and Rust links point to specific source revisions. Review the <a href="https://getfjell.com/languages.html#row-express-router">differences between editions</a>.</p>
-<div class="case-switch" role="group" aria-label="Choose an edition" hidden><button type="button" value="typescript" aria-controls="edition-typescript">TypeScript</button><button type="button" value="rust" aria-controls="edition-rust">Rust</button><button type="button" value="python" aria-controls="edition-python">Python</button></div>
-<div aria-live="polite"><div class="code-panel" data-variant="typescript" id="edition-typescript"><strong class="static-label">TypeScript</strong><pre><code data-npm="express-router"><!--email_off-->npm install --save-exact @fjell/express-router@5.0.1<!--/email_off--></code></pre>
-<p>Check your runtime and peer requirements in the <a href="https://github.com/fjellgrunn/express-router#readme">TypeScript package guide <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a> and <a href="https://getfjell.com/v5-preview.html">Fjell 5 migration guide</a>.</p></div><div class="code-panel" data-variant="rust" id="edition-rust"><strong class="static-label">Rust</strong><pre><code data-cargo="express-router">fjell-router = { git = "https://github.com/fjellgrunn/rust-router", rev = "6f4b3e274ac1b4edabcd86568efbf7112e12c906" }</code></pre>
-<p>Endpoint for projected GET only. Add the dependency under <code>[dependencies]</code> in <code>Cargo.toml</code> with Rust 1.89+. Use <code>fjell_router</code>.</p>
-<p><a href="https://github.com/fjellgrunn/rust-router">Rust source <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a> · <a href="https://github.com/fjellgrunn/rust-router/blob/6f4b3e274ac1b4edabcd86568efbf7112e12c906/docs/playbooks.md">Playbook <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a></p></div><div class="code-panel" data-variant="python" id="edition-python"><strong class="static-label">Python</strong><pre><code data-pip="express-router"><!--email_off-->python -m pip install 'fjell-router @ git+https://github.com/fjellgrunn/python-router@7b978cc3b2605e10f9aa390e633394d8adbc7471'<!--/email_off--></code></pre>
-<p>Endpoint for projected GET only. Install in an active Python 3.11+ virtual environment with Git. Import <code>fjell_router</code>.</p>
-<p><a href="https://github.com/fjellgrunn/python-router">Python source <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a> · <a href="https://github.com/fjellgrunn/python-router/blob/7b978cc3b2605e10f9aa390e633394d8adbc7471/docs/playbooks.md">Playbook <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a></p></div></div></section>
-<section class="band spread" id="exercise">
-<div><div class="ey">Node.js Lab / @fjell/express-router</div>
-<h2>Who checks that the route and body agree?</h2><p>Fjell’s Express factory adds JSON parsing and a request ID. The application route compares the two identities and rejects a conflict before any storage call.</p>
-<div class="links"><a href="https://github.com/fjellgrunn/example-node/blob/a67a9797ed28874a4d0cb6c7c2512ea2673ae076/examples/express-router.mts">View the program <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a><a href="https://github.com/fjellgrunn/example-node/releases/tag/v0.1.0">Get the lab <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a></div></div>
-<div><div class="ey">Observed on Node 22 + 24</div><p><strong>The app parsed JSON and set a request ID. Our route rejected conflicting IDs.</strong></p>
-<p>The identity policy is implemented by the example route. A request ID supports tracing and cannot authenticate a caller.</p></div></section>
-<section class="spread" id="decision">
-<div><div class="ey">Choosing a component</div><h2>When to use Express Router</h2>
-<p>Expose scoped Item reads behind an application-controlled request handler and choose what can leave the server.</p>
-<p>TypeScript uses Express. Python and Rust provide a read endpoint. The host authenticates each request and checks independent references.</p>
-<div class="links"><a href="https://getfjell.com/navigator.html#choose">Compare options →</a><a href="https://getfjell.com/agents/express-router.json">For agents (JSON)</a></div></div>
-<div><div class="ey">Field Library / Api</div>
-<h2>Which fields and identifiers should cross a public interface?</h2>
-<p>Read an authorized view, then deny just the referenced player. No hidden fields or reference details may escape.</p>
-<div class="links"><a href="https://getfjell.com/books.html#route-api">Read the chapters →</a><a href="https://github.com/fjellgrunn/express-router/tree/caba3c3fc2914266295ca199439c6c131a16ccda">TypeScript v5.0.1 source <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a></div></div>
-</section>
-<section class="band"><div class="ey">Library map</div>
-<h2>What connects to Express Router?</h2>
-<a href="https://getfjell.com/architecture.html#part-express-router">See all the connections →</a>
-<div class="near"><a href="https://getfjell.com/http-api.html"><img class="print" src="http-api.webp" width="758" height="502" alt="" loading="lazy" decoding="async"><strong>HTTP API →</strong><span>Handles the HTTP transport used by the TypeScript client layer.</span></a><a href="https://getfjell.com/lib.html"><img class="print" src="lib.webp" width="758" height="502" alt="" loading="lazy" decoding="async"><strong>Lib →</strong><span>Composes server-side operations with validators, lifecycle hooks, finders, actions and facets.</span></a><a href="https://getfjell.com/validation.html"><img class="print" src="validation.webp" width="758" height="502" alt="" loading="lazy" decoding="async"><strong>Validation →</strong><span>Checks the shape of keys and Items at runtime. Domain rules and permission decisions still belong to the application.</span></a></div>
+<section class="notes" id="decision">
+<div><h2>Expose Item operations with Express</h2>
+<p>A route match supplies parameters. Before calling the adapter, check each parameter, the authenticated scope and the relationship between body and route.</p>
+<h3>What to verify</h3><p>Use the same entry number under two accounts. Verify the projected result for the permitted account, then try a malformed ID and a denied request. Test writes only on a router that supports mutations.</p>
+<p><a href="https://getfjell.com/express-router.html#reference-check">Implementation checks</a> · <a href="https://getfjell.com/agents.html#guide-express-router">API guide for agents</a></p>
+</div>
+<div><h2>Related libraries</h2><ul><li><a href="https://getfjell.com/http-api.html">Request and response handling</a></li><li><a href="https://getfjell.com/lib.html">Validate a change before writing</a></li><li><a href="https://getfjell.com/validation.html">Validate the full key before a lookup</a></li><li><a href="https://getfjell.com/registry.html">Resolve an operation by coordinate</a></li></ul>
+<p><a href="https://getfjell.com/architecture.html#part-express-router">Dependencies</a> · <a href="https://getfjell.com/navigator.html#choose">Compare adapters</a></p>
+</div>
 </section>
 </main>
-<footer><a class="brand" href="https://getfjell.com/"><img alt="" width="45" height="45" src="fjell.svg">Fjell</a><a href="https://getfjell.com/v5-preview.html">Fjell 5 migration</a><a href="https://getfjell.com/diagrams.html">All diagrams</a><a href="https://getfjell.com/verification.html">Tested revisions</a></footer>
-</body></html>
+<footer><a href="https://getfjell.com/items.html">Items and keys</a><a href="https://getfjell.com/storage.html">Storage adapters</a><a href="https://getfjell.com/v5-preview.html">Fjell 5 migration</a><a href="https://getfjell.com/example-node.html#case-express-router">Node.js Lab</a><a href="https://getfjell.com/agents/express-router.json">API metadata (JSON)</a></footer>
+</body>
+</html>

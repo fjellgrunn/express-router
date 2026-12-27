@@ -1,26 +1,36 @@
-# Connecting @fjell/express-router
+# @fjell/express-router · Integration
 
-**Branch differs.** At the time of this check `working` carried `4.4.83-dev.0`. Run the example against the release below. Recheck exports and tests before changing this branch.
+[npm 5.0.2](https://www.npmjs.com/package/@fjell/express-router/v/5.0.2) · [Release source](https://github.com/fjellgrunn/express-router/tree/e693be0ea2e463d984edb14b282f9ff63a6a84b5) · [Manifest](https://github.com/fjellgrunn/express-router/blob/e693be0ea2e463d984edb14b282f9ff63a6a84b5/package.json)
 
-## Where it fits
+This branch contains `4.4.83-dev.0`. The example installs **5.0.2** in a new directory. Use the release source above when inspecting its implementation.
 
-Expose scoped Item reads behind an application-controlled request handler and choose what can leave the server. TypeScript uses Express. Python and Rust provide a read endpoint. The host authenticates each request and checks independent references.
+## Expose Item operations with Express
 
-The [example](usage.md) makes one point observable. Fjell’s Express factory adds JSON parsing and a request ID. The application route compares the two identities and rejects a conflict before any storage call. The identity policy is implemented by the example route. A request ID supports tracing and cannot authenticate a caller.
+Parse the root-first path /accounts/A/entries/0 into an entry key with numeric ID 0 under account A. Require agreement between route and request body for mutations. Supply authentication, input limits and error mapping in the host.
 
-## Two connections to consider
-
-| Neighbor | How the application uses it |
+| API | Use |
 | --- | --- |
-| [@fjell/validation](https://getfjell.com/validation.html?language=typescript) | Check numeric identifiers and the entire parent chain before the first data call. |
-| [@fjell/lib](https://getfjell.com/lib.html?language=typescript) | Dispatch an authorized request to one operation. Enforce the same business rule when a worker calls it directly. |
+| `createFjellApp` | Create the Express application. Apply authentication and request limits before exposing operations. |
+| `PItemRouter`, `CItemRouter` | Select a router for a primary or contained key. Map path parameters to the expected ID types. |
+| `createErrorHandler` | Map failures at the HTTP boundary. Review which details can reach the client. |
 
-These are design choices. The actual direct Fjell relationships in the [release manifest](https://github.com/fjellgrunn/express-router/blob/caba3c3fc2914266295ca199439c6c131a16ccda/package.json) are listed below.
+A route match supplies parameters. Before calling the adapter, check each parameter, the authenticated scope and the relationship between body and route.
 
-[@fjell/core](https://getfjell.com/core.html?language=typescript), [@fjell/lib](https://getfjell.com/lib.html?language=typescript), [@fjell/logging](https://getfjell.com/logging.html?language=typescript), [@fjell/registry](https://getfjell.com/registry.html?language=typescript), [@fjell/validation](https://getfjell.com/validation.html?language=typescript).
+## Direct dependencies
 
-## Try the boundary in your application
+Declared Fjell dependencies in the [release manifest](https://github.com/fjellgrunn/express-router/blob/e693be0ea2e463d984edb14b282f9ff63a6a84b5/package.json).
 
-Read an authorized view, then deny just the referenced player. No hidden fields or reference details may escape.
+- [`@fjell/core`](https://getfjell.com/core.html?language=typescript) · `5.0.3`
+- [`@fjell/lib`](https://getfjell.com/lib.html?language=typescript) · `5.0.4`
+- [`@fjell/logging`](https://getfjell.com/logging.html?language=typescript) · `5.0.2`
+- [`@fjell/registry`](https://getfjell.com/registry.html?language=typescript) · `5.0.3`
+- [`@fjell/validation`](https://getfjell.com/validation.html?language=typescript) · `5.0.3`
 
-Check an outcome and its side effects separately. Keep the authorization decision with the application. [Read the related chapters](https://getfjell.com/books.html#route-api) or [run the focused checks](playbooks.md).
+## Related APIs
+
+- [Request and response handling](https://getfjell.com/http-api.html?language=typescript)
+- [Validate a change before writing](https://getfjell.com/lib.html?language=typescript)
+- [Validate the full key before a lookup](https://getfjell.com/validation.html?language=typescript)
+- [Resolve an operation by coordinate](https://getfjell.com/registry.html?language=typescript)
+
+[Run the example](usage.md) · [Verify the result](playbooks.md)
